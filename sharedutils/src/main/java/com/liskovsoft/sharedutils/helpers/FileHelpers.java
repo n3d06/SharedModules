@@ -678,10 +678,14 @@ public class FileHelpers {
         }
 
         String result = null;
+        FileInputStream stream = null;
         try {
-            result = toString(new FileInputStream(source));
+            stream = new FileInputStream(source);
+            result = toString(stream);
         } catch (FileNotFoundException e) {
             Log.e(TAG, "File not found: %s", source.getAbsolutePath());
+        } finally {
+            closeStream(stream);
         }
         return result;
     }
