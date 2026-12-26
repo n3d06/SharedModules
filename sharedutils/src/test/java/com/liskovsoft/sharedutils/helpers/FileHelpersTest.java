@@ -56,4 +56,22 @@ public class FileHelpersTest {
         assertEquals("old content", FileHelpers.getFileContents(destination));
         assertFalse("Temp file is removed", new File(destination.getPath() + ".tmp").exists());
     }
+
+    @Test
+    public void testTwoWritersOfOneFileKeepIt() throws InterruptedException {
+        File destination = new File(mFolder.getRoot(), "data");
+        Runnable writer = () -> {
+            for (int i = 0; i < 200; i++) {
+                FileHelpers.stringToFile("content", destination);
+            }
+        };
+        Thread first = new Thread(writer);
+        Thread second = new Thread(writer);
+        first.start();
+        second.start();
+        first.join();
+        second.join();
+
+        assertEquals("content", FileHelpers.getFileContents(destination));
+    }
 }

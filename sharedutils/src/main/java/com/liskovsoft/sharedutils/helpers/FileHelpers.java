@@ -5,6 +5,7 @@ import android.content.Context;
 import android.net.Uri;
 import android.os.Build.VERSION;
 import android.os.Environment;
+import android.os.Looper;
 import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
@@ -383,7 +384,9 @@ public class FileHelpers {
             }
 
             fos.flush();
-            fos.getFD().sync(); // the data should be on the disk before the rename
+            if (Looper.myLooper() != Looper.getMainLooper()) { // a sync takes frames away from the screen
+                fos.getFD().sync(); // the data should be on the disk before the rename
+            }
             written = true;
         } catch (FileNotFoundException ex) {
             Log.e(TAG, "Open file failed: Seemed EACCES (Permission denied): %s", ex.getMessage());
@@ -412,7 +415,8 @@ public class FileHelpers {
         }
     }
 
-    public static void stringToFile(String is, File destination) {
+    /** One at a time: two writers of one file would share its temp file, and the loser would delete the destination. */
+    public static synchronized void stringToFile(String is, File destination) {
         streamToFile(toStream(is), destination);
     }
 
